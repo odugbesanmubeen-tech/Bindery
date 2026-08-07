@@ -1,0 +1,13 @@
+{% load static %}
+<a href="{{ story.get_absolute_url }}" class="spine-card">
+  <span class="spine-bar"></span>
+  <span class="spine-body">
+    <span class="spine-status">{{ story.get_status_display }}</span>
+    <span class="spine-title">{{ story.title }}</span>
+    <span class="spine-author">by {{ story.author.username }}</span>
+    <span class="spine-meta">
+      <span>{{ story.chapter_count }} ch.</span>
+      <span>{{ story.total_reads }} reads</span>
+    </span>
+  </span>
+</a>

@@ -1,0 +1,66 @@
+{% extends "base.html" %}
+{% block title %}{{ story.title }}{% endblock %}
+{% block content %}
+
+<div class="book-jacket">
+  <div class="jacket-cover">
+    {% if story.cover %}
+      <img src="{{ story.cover.url }}" alt="{{ story.title }} cover">
+    {% else %}
+      {{ story.title }}
+    {% endif %}
+  </div>
+
+  <div class="jacket-info">
+    <h1>{{ story.title }}</h1>
+    <p class="jacket-byline">by <a href="{% url 'accounts:profile' story.author.username %}">{{ story.author.username }}</a></p>
+
+    <div class="tag-row">
+      <span class="tag">{{ story.get_status_display }}</span>
+      {% for genre in story.genres.all %}
+        <span class="tag">{{ genre.name }}</span>
+      {% endfor %}
+    </div>
+
+    <p class="jacket-desc">{{ story.description|linebreaksbr }}</p>
+
+    <div class="jacket-actions">
+      {% if chapters %}
+        <a href="{{ chapters.first.get_absolute_url }}" class="btn">Start reading</a>
+      {% endif %}
+      {% if user.is_authenticated %}
+        <form action="{% url 'interactions:toggle_library' story.slug %}" method="post">
+          {% csrf_token %}
+          <button type="submit" class="btn {% if in_library %}btn--thread{% else %}btn--outline{% endif %}">
+            {% if in_library %}In your library ✓{% else %}Add to library{% endif %}
+          </button>
+        </form>
+      {% endif %}
+      {% if user == story.author %}
+        <a href="{% url 'stories:story_edit' story.slug %}" class="btn btn--outline">Edit story</a>
+        <a href="{% url 'stories:chapter_create' story.slug %}" class="btn btn--outline">Add chapter</a>
+      {% endif %}
+    </div>
+
+    <div class="jacket-stats">
+      <span><strong>{{ story.chapter_count }}</strong> chapters</span>
+      <span><strong>{{ story.total_reads }}</strong> reads</span>
+      <span><strong>{{ story.library_count }}</strong> in libraries</span>
+    </div>
+  </div>
+</div>
+
+<div class="chapter-list">
+  <h2 class="shelf-title">Chapters</h2>
+  {% if chapters %}
+    {% for chapter in chapters %}
+      <a href="{{ chapter.get_absolute_url }}" class="chapter-row">
+        <span class="chapter-row-title"><span class="chapter-row-num">{{ chapter.order }}.</span>{{ chapter.title }}</span>
+        <span class="chapter-row-meta">{{ chapter.word_count }} words · {{ chapter.read_count }} reads</span>
+      </a>
+    {% endfor %}
+  {% else %}
+    <div class="empty-state"><p>No chapters published yet.</p></div>
+  {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% block title %}{% if mode == "create" %}New chapter{% else %}Edit chapter{% endif %}{% endblock %}
+{% block content %}
+<div class="form-page form-page--wide">
+  <h1>
+    {% if mode == "create" %}Add a chapter to "{{ story.title }}"{% else %}Editing Ch. {{ chapter.order }}{% endif %}
+  </h1>
+
+  <form method="post">
+    {% csrf_token %}
+
+    <div class="field">
+      <label for="{{ form.title.id_for_label }}">Chapter title</label>
+      {{ form.title }}
+      {{ form.title.errors }}
+    </div>
+
+    <div class="field">
+      <label for="{{ form.order.id_for_label }}">Chapter number</label>
+      {{ form.order }}
+      <p class="helptext">Determines reading order within the story.</p>
+      {{ form.order.errors }}
+    </div>
+
+    <div class="field">
+      <label for="{{ form.content.id_for_label }}">Content</label>
+      {{ form.content }}
+      {{ form.content.errors }}
+    </div>
+
+    <div class="field checkbox-row">
+      <label>{{ form.is_published }} Published (visible to readers)</label>
+    </div>
+
+    <button type="submit" class="btn btn--full">{% if mode == "create" %}Publish chapter{% else %}Save changes{% endif %}</button>
+  </form>
+</div>
+{% endblock %}

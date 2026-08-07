@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block title %}Your library{% endblock %}
+{% block content %}
+<section class="shelf-section">
+  <h1 class="section-title-plain">Your library</h1>
+  {% if entries %}
+    <div class="shelf-grid">
+      {% for entry in entries %}
+        {% with story=entry.story %}
+          {% include "partials/story_card.html" %}
+        {% endwith %}
+      {% endfor %}
+    </div>
+  {% else %}
+    <div class="empty-state"><p>Nothing on your shelf yet — add a story to keep track of what you're reading.</p></div>
+  {% endif %}
+</section>
+{% endblock %}

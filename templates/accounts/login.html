@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block title %}Sign in{% endblock %}
+{% block content %}
+<div class="form-page">
+  <h1>Sign in to Bindery</h1>
+  <form method="post">
+    {% csrf_token %}
+    <div class="field">
+      <label for="{{ form.username.id_for_label }}">Username</label>
+      {{ form.username }}
+    </div>
+    <div class="field">
+      <label for="{{ form.password.id_for_label }}">Password</label>
+      {{ form.password }}
+      {{ form.errors }}
+    </div>
+    <button type="submit" class="btn btn--full">Sign in</button>
+  </form>
+  <p class="form-footnote">New here? <a href="{% url 'accounts:signup' %}">Create an account</a>.</p>
+</div>
+{% endblock %}

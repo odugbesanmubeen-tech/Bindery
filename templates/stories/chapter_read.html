@@ -1,0 +1,94 @@
+{% extends "base.html" %}
+{% block title %}{{ chapter.title }} — {{ story.title }}{% endblock %}
+{% block content %}
+
+<div class="ribbon-track" aria-hidden="true">
+  <div class="ribbon-fill" id="ribbonFill"></div>
+</div>
+
+<div class="reader-wrap">
+  <div class="reader-header">
+    <p class="reader-kicker"><a href="{{ story.get_absolute_url }}">← {{ story.title }}</a></p>
+    <h1>Chapter {{ chapter.order }}: {{ chapter.title }}</h1>
+    <p class="reader-meta">{{ chapter.word_count }} words · {{ chapter.read_count }} reads · updated {{ chapter.updated_at|date:"M j, Y" }}</p>
+  </div>
+
+  <article class="reader-body">
+    {% for paragraph in chapter.content.splitlines %}
+      {% if paragraph %}<p>{{ paragraph }}</p>{% endif %}
+    {% endfor %}
+  </article>
+
+  <div class="reader-actions">
+    {% if user.is_authenticated %}
+      <form action="{% url 'interactions:toggle_like' chapter.id %}" method="post">
+        {% csrf_token %}
+        <button type="submit" class="like-btn {% if liked %}liked{% endif %}">
+          ♥ {% if liked %}Liked{% else %}Like{% endif %} ({{ chapter.likes.count }})
+        </button>
+      </form>
+    {% else %}
+      <span class="like-btn">♥ {{ chapter.likes.count }} likes</span>
+    {% endif %}
+
+    {% if user == story.author %}
+      <a href="{% url 'stories:chapter_edit' story.slug chapter.order %}" class="btn btn--outline btn--small">Edit chapter</a>
+    {% endif %}
+  </div>
+
+  <div class="chapter-nav">
+    {% if previous_chapter %}
+      <a href="{{ previous_chapter.get_absolute_url }}">
+        <span class="label">Previous</span>Ch. {{ previous_chapter.order }}: {{ previous_chapter.title }}
+      </a>
+    {% else %}<span></span>{% endif %}
+    {% if next_chapter %}
+      <a href="{{ next_chapter.get_absolute_url }}" class="nav-next">
+        <span class="label">Next</span>Ch. {{ next_chapter.order }}: {{ next_chapter.title }}
+      </a>
+    {% endif %}
+  </div>
+
+  <section class="comments">
+    <h2>{{ comments|length }} note{{ comments|length|pluralize }} from readers</h2>
+
+    {% if user.is_authenticated %}
+      <form class="comment-form" action="{% url 'interactions:add_comment' chapter.id %}" method="post">
+        {% csrf_token %}
+        {{ comment_form.content }}
+        <button type="submit" class="btn btn--small" style="align-self: flex-end;">Post note</button>
+      </form>
+    {% else %}
+      <p class="empty-note"><a href="{% url 'accounts:login' %}">Sign in</a> to leave a note for the author.</p>
+    {% endif %}
+
+    {% for comment in comments %}
+      <div class="comment">
+        <div class="comment-head">
+          <span class="comment-author">{{ comment.user.username }}</span>
+          <span class="comment-time">{{ comment.created_at|timesince }} ago</span>
+        </div>
+        <div class="comment-body">{{ comment.content }}</div>
+      </div>
+    {% empty %}
+      <p class="empty-note">No notes yet — be the first to leave one.</p>
+    {% endfor %}
+  </section>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+  // Signature element: ribbon bookmark fills as the reader scrolls through the chapter.
+  const fill = document.getElementById('ribbonFill');
+  function updateRibbon() {
+    const scrollTop = window.scrollY;
+    const docHeight = document.documentElement.scrollHeight - window.innerHeight;
+    const pct = docHeight > 0 ? Math.min(100, (scrollTop / docHeight) * 100) : 0;
+    if (fill) fill.style.height = pct + '%';
+  }
+  window.addEventListener('scroll', updateRibbon, { passive: true });
+  window.addEventListener('resize', updateRibbon);
+  updateRibbon();
+</script>
+{% endblock %}

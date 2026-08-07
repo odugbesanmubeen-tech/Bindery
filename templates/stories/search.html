@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block title %}Search{% endblock %}
+{% block content %}
+<section class="shelf-section">
+  <h1 class="section-title-plain">
+    {% if query %}Results for "{{ query }}"{% else %}Search Bindery{% endif %}
+  </h1>
+
+  {% if results %}
+    <div class="shelf-grid">
+      {% for story in results %}
+        {% include "partials/story_card.html" %}
+      {% endfor %}
+    </div>
+  {% elif query %}
+    <div class="empty-state"><p>Nothing matches "{{ query }}" yet.</p></div>
+  {% else %}
+    <div class="empty-state"><p>Search by title, author, or description.</p></div>
+  {% endif %}
+</section>
+{% endblock %}

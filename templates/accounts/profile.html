@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+{% block title %}{{ profile_user.username }}{% endblock %}
+{% block content %}
+
+<div class="profile-header">
+  <div class="avatar">
+    {% if profile_user.profile.avatar %}
+      <img src="{{ profile_user.profile.avatar.url }}" alt="{{ profile_user.username }}">
+    {% else %}
+      {{ profile_user.username|first|upper }}
+    {% endif %}
+  </div>
+  <div>
+    <h1 class="profile-name">{{ profile_user.username }}</h1>
+    {% if profile_user.profile.bio %}<p class="profile-bio">{{ profile_user.profile.bio }}</p>{% endif %}
+    <div class="profile-stats">
+      <span><strong>{{ stories|length }}</strong> stories</span>
+      <span><strong>{{ profile_user.profile.follower_count }}</strong> followers</span>
+      <span><strong>{{ profile_user.profile.following_count }}</strong> following</span>
+    </div>
+  </div>
+  <div class="profile-actions">
+    {% if user == profile_user %}
+      <a href="{% url 'accounts:edit_profile' %}" class="btn btn--outline btn--small">Edit profile</a>
+    {% elif user.is_authenticated %}
+      <form action="{% url 'interactions:toggle_follow' profile_user.username %}" method="post">
+        {% csrf_token %}
+        <button type="submit" class="btn btn--small {% if is_following %}btn--thread{% else %}{% endif %}">
+          {% if is_following %}Following ✓{% else %}Follow{% endif %}
+        </button>
+      </form>
+    {% endif %}
+  </div>
+</div>
+
+<section class="shelf-section">
+  <h2 class="shelf-title">Stories</h2>
+  {% if stories %}
+    <div class="shelf-grid">
+      {% for story in stories %}
+        {% include "partials/story_card.html" %}
+      {% endfor %}
+    </div>
+  {% else %}
+    <div class="empty-state"><p>No published stories yet.</p></div>
+  {% endif %}
+</section>
+{% endblock %}

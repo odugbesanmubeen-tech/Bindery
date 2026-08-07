@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+{% block title %}Home{% endblock %}
+{% block content %}
+
+<section class="hero">
+  <div class="hero-inner">
+    <h1>Stories, bound one chapter at a time.</h1>
+    <p>Bindery is a home for serialized fiction — follow ongoing stories, leave notes for authors, and keep your own shelf of what to read next.</p>
+    {% if not user.is_authenticated %}
+      <a href="{% url 'accounts:signup' %}" class="btn">Start reading — it's free</a>
+    {% else %}
+      <a href="{% url 'stories:story_create' %}" class="btn">Begin a new story</a>
+    {% endif %}
+  </div>
+</section>
+
+<div class="genre-rail">
+  <a href="{% url 'stories:home' %}" class="genre-pill {% if not active_genre %}active{% endif %}">All shelves</a>
+  {% for genre in genres %}
+    <a href="?genre={{ genre.slug }}" class="genre-pill {% if active_genre == genre.slug %}active{% endif %}">{{ genre.name }}</a>
+  {% endfor %}
+</div>
+
+<section class="shelf-section">
+  <h2 class="shelf-title">{% if active_genre %}{{ active_genre|title }}{% else %}On the shelf{% endif %}</h2>
+
+  {% if page_obj.object_list %}
+    <div class="shelf-grid">
+      {% for story in page_obj %}
+        {% include "partials/story_card.html" %}
+      {% endfor %}
+    </div>
+
+    <div class="pagination">
+      {% if page_obj.has_previous %}
+        <a href="?page={{ page_obj.previous_page_number }}{% if active_genre %}&genre={{ active_genre }}{% endif %}">← Newer</a>
+      {% endif %}
+      <span>Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}</span>
+      {% if page_obj.has_next %}
+        <a href="?page={{ page_obj.next_page_number }}{% if active_genre %}&genre={{ active_genre }}{% endif %}">Older →</a>
+      {% endif %}
+    </div>
+  {% else %}
+    <div class="empty-state">
+      <p>No stories here yet. Be the first to add one to the shelf.</p>
+    </div>
+  {% endif %}
+</section>
+{% endblock %}

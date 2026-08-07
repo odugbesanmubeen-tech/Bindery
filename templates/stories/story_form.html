@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+{% block title %}{% if mode == "create" %}New story{% else %}Edit story{% endif %}{% endblock %}
+{% block content %}
+<div class="form-page">
+  <h1>{% if mode == "create" %}Begin a new story{% else %}Edit "{{ story.title }}"{% endif %}</h1>
+
+  <form method="post" enctype="multipart/form-data">
+    {% csrf_token %}
+
+    <div class="field">
+      <label for="{{ form.title.id_for_label }}">Title</label>
+      {{ form.title }}
+      {{ form.title.errors }}
+    </div>
+
+    <div class="field">
+      <label for="{{ form.description.id_for_label }}">Description</label>
+      {{ form.description }}
+      {{ form.description.errors }}
+    </div>
+
+    <div class="field">
+      <label for="{{ form.cover.id_for_label }}">Cover image (optional)</label>
+      {{ form.cover }}
+    </div>
+
+    <div class="field">
+      <label>Genres</label>
+      <div class="genre-checks">
+        {% for checkbox in form.genres %}
+          <label>{{ checkbox.tag }} {{ checkbox.choice_label }}</label>
+        {% endfor %}
+      </div>
+    </div>
+
+    <div class="field">
+      <label for="{{ form.status.id_for_label }}">Status</label>
+      {{ form.status }}
+    </div>
+
+    <div class="field checkbox-row">
+      <label>{{ form.is_published }} Published (visible to readers)</label>
+    </div>
+
+    <button type="submit" class="btn btn--full">{% if mode == "create" %}Create story{% else %}Save changes{% endif %}</button>
+  </form>
+</div>
+{% endblock %}
